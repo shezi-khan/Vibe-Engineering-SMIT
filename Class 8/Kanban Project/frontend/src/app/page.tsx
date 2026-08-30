@@ -105,7 +105,7 @@ export default async function Home({ searchParams }: PageProps) {
         </div>
         <UserProfile />
       </header>
-      <Board initialColumns={validColumns} initialCards={validCards} boardId={selectedBoardId} />
+      <Board initialColumns={validColumns} initialCards={validCards} boardId={selectedBoardId as string} />
     </div>
   );
 }

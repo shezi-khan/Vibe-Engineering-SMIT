@@ -15,7 +15,7 @@ export default function CardDetail({ card, onClose, onUpdate }: Props) {
   const [showComments, setShowComments] = useState(false);
   const [title, setTitle] = useState(card.title);
   const [details, setDetails] = useState(card.details);
-  const [priority, setPriority] = useState(card.priority || "medium");
+  const [priority, setPriority] = useState<"low" | "medium" | "high" | "urgent">(card.priority || "medium");
 
   const handleSave = async () => {
     const updatedCard = { ...card, title, details, priority };
@@ -63,7 +63,7 @@ export default function CardDetail({ card, onClose, onUpdate }: Props) {
                   <label className="block text-sm font-medium text-navy mb-1">Priority</label>
                   <select
                     value={priority}
-                    onChange={(e) => setPriority(e.target.value)}
+                    onChange={(e) => setPriority(e.target.value as "low" | "medium" | "high" | "urgent")}
                     className="w-full px-3 py-2 border border-navy/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue"
                   >
                     <option value="low">Low</option>

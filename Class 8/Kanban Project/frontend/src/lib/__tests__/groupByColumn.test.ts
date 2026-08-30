@@ -3,16 +3,16 @@ import type { Card, Column } from "@/lib/types";
 
 describe("groupByColumn", () => {
   const mockColumns: Column[] = [
-    { id: "col-1", title: "Backlog", position: 0 },
-    { id: "col-2", title: "To Do", position: 1 },
-    { id: "col-3", title: "In Progress", position: 2 },
+    { id: "col-1", board_id: "board-1", title: "Backlog", position: 0, created_at: new Date().toISOString() },
+    { id: "col-2", board_id: "board-1", title: "To Do", position: 1, created_at: new Date().toISOString() },
+    { id: "col-3", board_id: "board-1", title: "In Progress", position: 2, created_at: new Date().toISOString() },
   ];
 
   const mockCards: Card[] = [
-    { id: "card-1", column_id: "col-1", title: "Card 1", details: "", position: 0 },
-    { id: "card-2", column_id: "col-1", title: "Card 2", details: "Details", position: 1 },
-    { id: "card-3", column_id: "col-2", title: "Card 3", details: "", position: 0 },
-    { id: "card-4", column_id: "col-3", title: "Card 4", details: "", position: 0 },
+    { id: "card-1", board_id: "board-1", column_id: "col-1", title: "Card 1", details: "", position: 0, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
+    { id: "card-2", board_id: "board-1", column_id: "col-1", title: "Card 2", details: "Details", position: 1, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
+    { id: "card-3", board_id: "board-1", column_id: "col-2", title: "Card 3", details: "", position: 0, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
+    { id: "card-4", board_id: "board-1", column_id: "col-3", title: "Card 4", details: "", position: 0, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
   ];
 
   it("groups cards by column_id", () => {
@@ -31,8 +31,8 @@ describe("groupByColumn", () => {
 
   it("sorts cards by position within each column", () => {
     const unsortedCards: Card[] = [
-      { id: "card-1", column_id: "col-1", title: "Card 1", details: "", position: 1 },
-      { id: "card-2", column_id: "col-1", title: "Card 2", details: "", position: 0 },
+      { id: "card-1", board_id: "board-1", column_id: "col-1", title: "Card 1", details: "", position: 1, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
+      { id: "card-2", board_id: "board-1", column_id: "col-1", title: "Card 2", details: "", position: 0, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
     ];
 
     const result = groupByColumn(mockColumns, unsortedCards);
@@ -42,7 +42,7 @@ describe("groupByColumn", () => {
   });
 
   it("returns empty array for columns with no cards", () => {
-    const columnsWithEmpty: Column[] = [...mockColumns, { id: "col-4", title: "Empty", position: 3 }];
+    const columnsWithEmpty: Column[] = [...mockColumns, { id: "col-4", board_id: "board-1", title: "Empty", position: 3, created_at: new Date().toISOString() }];
     const result = groupByColumn(columnsWithEmpty, mockCards);
 
     expect(result["col-4"]).toEqual([]);
@@ -51,7 +51,7 @@ describe("groupByColumn", () => {
   it("ignores cards with unknown column_id", () => {
     const cardsWithUnknown: Card[] = [
       ...mockCards,
-      { id: "card-5", column_id: "unknown", title: "Orphan", details: "", position: 0 },
+      { id: "card-5", board_id: "board-1", column_id: "unknown", title: "Orphan", details: "", position: 0, created_at: new Date().toISOString(), updated_at: new Date().toISOString() },
     ];
 
     const result = groupByColumn(mockColumns, cardsWithUnknown);
