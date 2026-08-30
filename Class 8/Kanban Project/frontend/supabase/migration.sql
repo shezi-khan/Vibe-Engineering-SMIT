@@ -271,5 +271,89 @@ begin
   end loop;
 end $$;
 
+-- Comments table for card discussions
+create table if not exists comments (
+  id uuid primary key default gen_random_uuid(),
+  card_id uuid not null references cards(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  content text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Activity log for board changes
+create table if not exists activity_logs (
+  id uuid primary key default gen_random_uuid(),
+  board_id uuid not null references boards(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  action text not null check (action in ('create_card', 'update_card', 'delete_card', 'move_card', 'comment', 'add_member', 'update_member', 'remove_member', 'create_board', 'update_board')),
+  entity_type text not null check (entity_type in ('card', 'comment', 'board', 'member')),
+  entity_id uuid not null,
+  details jsonb,
+  created_at timestamptz not null default now()
+);
+
+-- Indexes for comments and activity
+create index if not exists comments_card_id_idx on comments(card_id);
+create index if not exists comments_user_id_idx on comments(user_id);
+create index if not exists activity_logs_board_id_idx on activity_logs(board_id);
+create index if not exists activity_logs_user_id_idx on activity_logs(user_id);
+create index if not exists activity_logs_created_at_idx on activity_logs(created_at desc);
+
+-- Enable RLS for new tables
+alter table comments enable row level security;
+alter table activity_logs enable row level security;
+
+-- Comments policies
+create policy "comments_read_if_board_member" on comments
+  for select to authenticated using (
+    card_id in (
+      select id from cards where board_id in (
+        select id from boards where owner_id = auth.uid() or
+        id in (select board_id from board_members where user_id = auth.uid())
+      )
+    )
+  );
+
+create policy "comments_insert_if_board_editor" on comments
+  for insert to authenticated with check (
+    user_id = auth.uid() and
+    card_id in (
+      select id from cards where board_id in (
+        select id from boards where owner_id = auth.uid() or
+        id in (select board_id from board_members where user_id = auth.uid() and role in ('editor', 'admin'))
+      )
+    )
+  );
+
+create policy "comments_delete_own_if_board_editor" on comments
+  for delete to authenticated using (
+    user_id = auth.uid() and
+    card_id in (
+      select id from cards where board_id in (
+        select id from boards where owner_id = auth.uid() or
+        id in (select board_id from board_members where user_id = auth.uid() and role in ('editor', 'admin'))
+      )
+    )
+  );
+
+-- Activity log policies (read-only for members)
+create policy "activity_logs_read_if_board_member" on activity_logs
+  for select to authenticated using (
+    board_id in (
+      select id from boards where owner_id = auth.uid() or
+      id in (select board_id from board_members where user_id = auth.uid())
+    )
+  );
+
+create policy "activity_logs_insert_if_board_editor" on activity_logs
+  for insert to authenticated with check (
+    user_id = auth.uid() and
+    board_id in (
+      select id from boards where owner_id = auth.uid() or
+      id in (select board_id from board_members where user_id = auth.uid() and role in ('editor', 'admin'))
+    )
+  );
+
 -- Seed initial board for existing users
 -- Note: When users first sign up, a default board will be created via trigger or app logic

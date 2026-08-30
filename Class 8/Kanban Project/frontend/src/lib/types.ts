@@ -66,6 +66,26 @@ export type ColumnWithCards = Column & {
   cards: Card[];
 };
 
+export type Comment = {
+  id: string;
+  card_id: string;
+  user_id: string;
+  content: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ActivityLog = {
+  id: string;
+  board_id: string;
+  user_id: string;
+  action: 'create_card' | 'update_card' | 'delete_card' | 'move_card' | 'comment' | 'add_member' | 'update_member' | 'remove_member' | 'create_board' | 'update_board';
+  entity_type: 'card' | 'comment' | 'board' | 'member';
+  entity_id: string;
+  details?: Record<string, unknown>;
+  created_at: string;
+};
+
 export type BoardWithData = Board & {
   columns: ColumnWithCards[];
   members: BoardMember[];

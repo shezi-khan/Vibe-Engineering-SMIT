@@ -108,6 +108,33 @@ export const removeBoardMemberSchema = z.object({
   id: z.string().uuid("Invalid member ID"),
 });
 
+// Comment schemas
+export const commentContentSchema = z
+  .string()
+  .min(1, "Comment cannot be empty")
+  .max(1000, "Comment must be 1000 characters or less")
+  .trim();
+
+export const addCommentSchema = z.object({
+  card_id: z.string().uuid("Invalid card ID"),
+  content: commentContentSchema,
+});
+
+export const deleteCommentSchema = z.object({
+  id: z.string().uuid("Invalid comment ID"),
+});
+
+// Search and filter schemas
+export const searchCardsSchema = z.object({
+  board_id: z.string().uuid("Invalid board ID"),
+  query: z.string().max(100).optional(),
+  priority: z.enum(['low', 'medium', 'high', 'urgent']).optional(),
+  assignee_id: z.string().uuid().optional(),
+  label_id: z.string().uuid().optional(),
+  due_date_from: z.string().datetime().optional(),
+  due_date_to: z.string().datetime().optional(),
+});
+
 export type CreateBoardInput = z.infer<typeof createBoardSchema>;
 export type UpdateBoardInput = z.infer<typeof updateBoardSchema>;
 export type DeleteBoardInput = z.infer<typeof deleteBoardSchema>;
@@ -115,3 +142,6 @@ export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type AddBoardMemberInput = z.infer<typeof addBoardMemberSchema>;
 export type UpdateBoardMemberRoleInput = z.infer<typeof updateBoardMemberRoleSchema>;
 export type RemoveBoardMemberInput = z.infer<typeof removeBoardMemberSchema>;
+export type AddCommentInput = z.infer<typeof addCommentSchema>;
+export type DeleteCommentInput = z.infer<typeof deleteCommentSchema>;
+export type SearchCardsInput = z.infer<typeof searchCardsSchema>;
