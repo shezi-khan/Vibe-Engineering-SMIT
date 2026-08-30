@@ -1,0 +1,10 @@
+-Business Requirement
+-Techincal Details
+-Color Scheme
+-Fonts
+-Testing Methodology
+-Documentation
+-Deployment
+-Database
+-Coding Prefrence
+-Final Output Format 
