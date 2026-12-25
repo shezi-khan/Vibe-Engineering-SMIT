@@ -319,7 +319,7 @@ Forking a repository creates your own copy of the project under your GitHub acco
 ## Option 2: Clone Your Fork Locally
 
 ```bash
-git clone https://github.com/MuhammadUzair1/Vibe-Engineering-SMIT.git
+git clone https://github.com/shezi-khan/Vibe-Engineering-SMIT.git
 ```
 
 Replace:
@@ -332,7 +332,7 @@ Replace:
 If you want to sync your fork with the original repository later, add the original repository as an upstream remote:
 
 ```bash
-git remote add upstream https://github.com/MuhammadUzair1/Vibe-Engineering-SMIT.git
+git remote add upstream https://github.com/shezi-khan/Vibe-Engineering-SMIT.git
 ```
 
 Then fetch and merge updates:
